@@ -1,1 +1,2 @@
 "# Agentic Identity Sentinel" 
+"# SentinelEDR" 
