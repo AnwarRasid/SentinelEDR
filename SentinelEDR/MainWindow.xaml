@@ -1,0 +1,983 @@
+<!--
+==========================================================================
+  Sentinel EDR — MainWindow.xaml
+  Modern dark dashboard theme inspired by Fortexa security dashboards.
+==========================================================================
+  LAYOUT
+  ┌─────┬────────────────────────────────────────────────────────────────┐
+  │     │  SENTINEL EDR              [Status] [Risk Gauge]              │ Top Bar
+  │  S  ├──────────────────────────────────────────────────────────────  │
+  │  I  │  [Events] [Threats] [Blocked] [Timer]                        │ Metric Cards
+  │  D  ├──────────────────────────────────┬─────────────────────────── │
+  │  E  │                                  │  NETWORK MAP               │
+  │  B  │  Attack Surface Overview         │  [Canvas]                  │ Main
+  │  A  │  (Event Feed)                    │  Legend                    │ Content
+  │  R  │                                  ├─────────────────────────── │
+  │     │                                  │  COUNTERMEASURES           │
+  │     │                                  │  [Toggle] Auto-Eradicate  │
+  │     ├──────────────────────────────────┴─────────────────────────── │
+  │     │  [Start] [Stop] [Simulate] [Clear] [Block IP]                │ Controls
+  └─────┴──────────────────────────────────────────────────────────────-┘
+==========================================================================
+-->
+<Window x:Class="SentinelEDR.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sentinel EDR — Agentic Threat Detection"
+        Height="800" Width="1280"
+        MinHeight="650" MinWidth="960"
+        WindowStartupLocation="CenterScreen"
+        Background="#FF0D1117"
+        Foreground="#FFE6EDF3"
+        FontFamily="Segoe UI, Arial"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+
+        <!-- ════════════════════════════════════════════════
+             COLOUR PALETTE
+             ════════════════════════════════════════════════ -->
+        <SolidColorBrush x:Key="BgDark"        Color="#FF0D1117"/>
+        <SolidColorBrush x:Key="BgSidebar"     Color="#FF161B22"/>
+        <SolidColorBrush x:Key="BgCard"        Color="#FF1C2333"/>
+        <SolidColorBrush x:Key="BgCardHeader"  Color="#FF242D3D"/>
+        <SolidColorBrush x:Key="BgPanel"       Color="#FF161B22"/>
+        <SolidColorBrush x:Key="AccentPurple"  Color="#FFB44AFF"/>
+        <SolidColorBrush x:Key="AccentPink"    Color="#FFFF6AC1"/>
+        <SolidColorBrush x:Key="TextPrimary"   Color="#FFE6EDF3"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#FF8B949E"/>
+        <SolidColorBrush x:Key="BorderSubtle"  Color="#FF2D333B"/>
+
+        <!-- Keep these keys — referenced by code-behind FindResource() -->
+        <SolidColorBrush x:Key="NeonRed"       Color="#FFFF4757"/>
+        <SolidColorBrush x:Key="NeonGreen"     Color="#FF2ED573"/>
+        <SolidColorBrush x:Key="NeonAmber"     Color="#FFFFA502"/>
+        <SolidColorBrush x:Key="NeonCyan"      Color="#FF7C5CFC"/>
+
+        <!-- ════════════════════════════════════════════════
+             BUTTON STYLES
+             ════════════════════════════════════════════════ -->
+
+        <!-- Default modern button -->
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="FontFamily"      Value="Segoe UI"/>
+            <Setter Property="FontSize"        Value="12"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="Foreground"      Value="#FFE6EDF3"/>
+            <Setter Property="Background"      Value="#FF2D333B"/>
+            <Setter Property="BorderBrush"     Value="#FF3D444D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding"         Value="18,10"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF3D444D"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FFB44AFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF4A3F6B"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Purple accent button -->
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background"  Value="#FF7C5CFC"/>
+            <Setter Property="BorderBrush" Value="#FF9B7FFF"/>
+            <Setter Property="Foreground"  Value="#FFFFFFFF"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF9B7FFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF6347E0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Danger (red) button -->
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Foreground"  Value="#FFFF4757"/>
+            <Setter Property="BorderBrush" Value="#FFFF4757"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#33FF4757"/>
+                                <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#55FF4757"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Amber/warning button -->
+        <Style x:Key="AmberButton" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Foreground"  Value="#FFFFA502"/>
+            <Setter Property="BorderBrush" Value="#FFFFA502"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#33FFA502"/>
+                                <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#55FFA502"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Sidebar icon button -->
+        <Style x:Key="SidebarButton" TargetType="Button">
+            <Setter Property="FontFamily"      Value="Segoe UI Symbol, Segoe MDL2 Assets"/>
+            <Setter Property="FontSize"        Value="18"/>
+            <Setter Property="Foreground"      Value="#FF8B949E"/>
+            <Setter Property="Background"      Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Width"           Value="48"/>
+            <Setter Property="Height"          Value="48"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF2D333B"/>
+                                <Setter Property="Foreground" Value="#FFB44AFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FF3D444D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern toggle switch -->
+        <Style x:Key="NeonToggle" TargetType="CheckBox">
+            <Setter Property="Foreground"  Value="#FFE6EDF3"/>
+            <Setter Property="FontFamily"  Value="Segoe UI"/>
+            <Setter Property="FontSize"    Value="12"/>
+            <Setter Property="Cursor"      Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal">
+                            <Border x:Name="ToggleTrack"
+                                    Width="40" Height="22" CornerRadius="11"
+                                    Background="#FF2D333B"
+                                    BorderBrush="#FF3D444D"
+                                    BorderThickness="1">
+                                <Ellipse x:Name="ToggleThumb"
+                                         Width="16" Height="16"
+                                         Fill="#FF8B949E"
+                                         HorizontalAlignment="Left"
+                                         Margin="2,0,0,0"/>
+                            </Border>
+                            <ContentPresenter Margin="10,0,0,0"
+                                              VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="ToggleTrack" Property="Background"  Value="#33B44AFF"/>
+                                <Setter TargetName="ToggleTrack" Property="BorderBrush" Value="#FFB44AFF"/>
+                                <Setter TargetName="ToggleThumb" Property="Fill"         Value="#FFB44AFF"/>
+                                <Setter TargetName="ToggleThumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="ToggleThumb" Property="Margin"       Value="0,0,2,0"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ToggleTrack" Property="BorderBrush" Value="#FF9B7FFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Keep old style keys referenced by code — redirect to new -->
+        <Style x:Key="NeonButton"       TargetType="Button" BasedOn="{StaticResource AccentButton}"/>
+        <Style x:Key="NeonButtonDanger"  TargetType="Button" BasedOn="{StaticResource DangerButton}"/>
+        <Style x:Key="NeonButtonCyan"    TargetType="Button" BasedOn="{StaticResource ModernButton}"/>
+        <Style x:Key="NeonButtonAmber"   TargetType="Button" BasedOn="{StaticResource AmberButton}"/>
+
+    </Window.Resources>
+
+    <!-- ════════════════════════════════════════════════════════════
+         MAIN LAYOUT — sidebar + content area
+         ════════════════════════════════════════════════════════════ -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="64"/>  <!-- Sidebar -->
+            <ColumnDefinition Width="*"/>   <!-- Main content -->
+        </Grid.ColumnDefinitions>
+
+        <!-- ════════════════════════════════════════════════
+             LEFT SIDEBAR
+             ════════════════════════════════════════════════ -->
+        <Border Grid.Column="0"
+                Background="{StaticResource BgSidebar}"
+                BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- Logo at top -->
+                <Border DockPanel.Dock="Top"
+                        Height="56"
+                        Margin="0,8,0,16">
+                    <Viewbox Width="32" Height="32">
+                        <Canvas Width="24" Height="24">
+                            <!-- Shield icon -->
+                            <Path Fill="#FFB44AFF"
+                                  Data="M12,1 L3,5 L3,11 C3,16.55 6.84,21.74 12,23 C17.16,21.74 21,16.55 21,11 L21,5 L12,1 Z M12,11.99 L19,9.18 C19,9.18 19,11 19,11 C19,15.52 16.16,19.73 12,20.93 L12,12 L5,9.18 L5,5.95 L12,3.18 L12,11.99 Z"/>
+                        </Canvas>
+                    </Viewbox>
+                </Border>
+
+                <!-- Navigation icons -->
+                <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center">
+                    <!-- Dashboard (active) -->
+                    <Border Background="#FF2D333B" CornerRadius="10" Margin="0,0,0,4">
+                        <Button Style="{StaticResource SidebarButton}"
+                                Content="&#x2302;" FontSize="20"
+                                Foreground="#FFB44AFF"
+                                ToolTip="Dashboard"/>
+                    </Border>
+
+                    <!-- Network Map toggle -->
+                    <Button x:Name="BtnNetworkMap"
+                            Style="{StaticResource SidebarButton}"
+                            Content="&#x2609;"
+                            Click="BtnNetworkMap_Click"
+                            ToolTip="Toggle Network Map"
+                            Margin="0,0,0,4"/>
+
+                    <!-- Reports -->
+                    <Button x:Name="BtnOpenReports"
+                            Style="{StaticResource SidebarButton}"
+                            Content="&#x2637;"
+                            Click="OpenReportsFolder_Click"
+                            ToolTip="Incident Reports"
+                            Margin="0,0,0,4"/>
+                </StackPanel>
+
+                <!-- Bottom section: gamified mode toggle -->
+                <StackPanel DockPanel.Dock="Bottom"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,16">
+
+                    <!-- Gamified Mode toggle -->
+                    <Border ToolTip="Gamified Mode" Margin="0,0,0,8">
+                        <CheckBox x:Name="ChkGamifiedMode"
+                                  Checked="ChkGamifiedMode_Changed"
+                                  Unchecked="ChkGamifiedMode_Changed">
+                            <CheckBox.Template>
+                                <ControlTemplate TargetType="CheckBox">
+                                    <Border x:Name="bg" Width="42" Height="42"
+                                            CornerRadius="10" Background="Transparent"
+                                            Cursor="Hand">
+                                        <TextBlock x:Name="icon" Text="&#x2694;"
+                                                   FontSize="18"
+                                                   Foreground="#FF8B949E"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="bg" Property="Background" Value="#33B44AFF"/>
+                                            <Setter TargetName="icon" Property="Foreground" Value="#FFB44AFF"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bg" Property="Background" Value="#FF2D333B"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </CheckBox.Template>
+                        </CheckBox>
+                    </Border>
+                </StackPanel>
+
+                <!-- Spacer -->
+                <Border/>
+            </DockPanel>
+        </Border>
+
+        <!-- ════════════════════════════════════════════════
+             MAIN CONTENT AREA
+             ════════════════════════════════════════════════ -->
+        <Grid Grid.Column="1" Margin="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>   <!-- Top bar -->
+                <RowDefinition Height="Auto"/>   <!-- Metric cards -->
+                <RowDefinition Height="*"/>      <!-- Event feed + right panel -->
+                <RowDefinition Height="Auto"/>   <!-- Controls -->
+            </Grid.RowDefinitions>
+
+            <!-- ════════════════════════════════════════════
+                 ROW 0 — TOP BAR
+                 ════════════════════════════════════════════ -->
+            <Border Grid.Row="0"
+                    Background="{StaticResource BgSidebar}"
+                    BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="0,0,0,1"
+                    Padding="24,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- App title -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Sentinel"
+                                   FontSize="20" FontWeight="Bold"
+                                   Foreground="#FFE6EDF3"/>
+                        <TextBlock Text=" EDR"
+                                   FontSize="20" FontWeight="Light"
+                                   Foreground="#FFB44AFF"/>
+                        <Border Background="#FF2D333B" CornerRadius="4"
+                                Padding="8,3" Margin="16,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="Agentic Threat Detection"
+                                       FontSize="10" FontWeight="Normal"
+                                       Foreground="#FF8B949E"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Status indicator -->
+                    <Border Grid.Column="2"
+                            CornerRadius="8"
+                            Padding="14,6"
+                            x:Name="StatusBorder"
+                            Background="#1A2ED573"
+                            BorderBrush="#FF2ED573"
+                            BorderThickness="1"
+                            Margin="0,0,20,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StatusDot"
+                                     Width="8" Height="8"
+                                     Fill="#FF2ED573"
+                                     Margin="0,0,8,0"
+                                     VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatusText"
+                                       Text="SYSTEM SECURE"
+                                       FontSize="11" FontWeight="SemiBold"
+                                       Foreground="#FF2ED573"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Risk Score Gauge -->
+                    <Border Grid.Column="3"
+                            Background="{StaticResource BgCard}"
+                            BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="12,6"
+                            Width="130">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Mini arc gauge -->
+                            <Canvas Grid.Column="0" Width="40" Height="40" Margin="0,0,8,0">
+                                <!-- Background arc -->
+                                <Ellipse Width="40" Height="40"
+                                         Stroke="#FF2D333B" StrokeThickness="4"
+                                         Fill="Transparent"/>
+                                <!-- Foreground arc (progress) -->
+                                <Ellipse x:Name="RiskGaugeArc"
+                                         Width="40" Height="40"
+                                         Stroke="#FFB44AFF" StrokeThickness="4"
+                                         Fill="Transparent"
+                                         StrokeDashArray="0 100"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform>
+                                        <RotateTransform Angle="-90"/>
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+                                <!-- Percentage text -->
+                                <TextBlock x:Name="TxtRiskPercent"
+                                           Text="0%"
+                                           FontSize="10" FontWeight="Bold"
+                                           Foreground="#FFB44AFF"
+                                           Canvas.Left="10" Canvas.Top="13"/>
+                            </Canvas>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Risk Score"
+                                           FontSize="10"
+                                           Foreground="#FF8B949E"/>
+                                <TextBlock x:Name="TxtRiskLabel"
+                                           Text="Low"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           Foreground="#FF2ED573"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ════════════════════════════════════════════
+                 ROW 1 — METRIC CARDS (4 cards)
+                 ════════════════════════════════════════════ -->
+            <Grid Grid.Row="1" Margin="20,16,20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Card 1: Events Processed -->
+                <Border Grid.Column="0" Background="{StaticResource BgCard}"
+                        BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                        CornerRadius="12" Padding="16,14" Margin="0,0,6,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#1AB44AFF" CornerRadius="6"
+                                    Width="28" Height="28" Margin="0,0,8,0">
+                                <TextBlock Text="&#x2630;" FontSize="13"
+                                           Foreground="#FFB44AFF"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Events"
+                                       FontSize="11" Foreground="#FF8B949E"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="EventCountText"
+                                   Text="0"
+                                   FontSize="26" FontWeight="Bold"
+                                   Foreground="#FFE6EDF3"/>
+                        <TextBlock Text="processed"
+                                   FontSize="10" Foreground="#FF8B949E"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 2: Threats Detected -->
+                <Border Grid.Column="1" Background="{StaticResource BgCard}"
+                        BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                        CornerRadius="12" Padding="16,14" Margin="6,0,6,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#1AFF4757" CornerRadius="6"
+                                    Width="28" Height="28" Margin="0,0,8,0">
+                                <TextBlock Text="&#x26A0;" FontSize="13"
+                                           Foreground="#FFFF4757"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Threats"
+                                       FontSize="11" Foreground="#FF8B949E"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TxtThreatCount"
+                                   Text="0"
+                                   FontSize="26" FontWeight="Bold"
+                                   Foreground="#FFFF4757"/>
+                        <TextBlock Text="detected"
+                                   FontSize="10" Foreground="#FF8B949E"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 3: IPs Blocked -->
+                <Border Grid.Column="2" Background="{StaticResource BgCard}"
+                        BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                        CornerRadius="12" Padding="16,14" Margin="6,0,6,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#1AFFA502" CornerRadius="6"
+                                    Width="28" Height="28" Margin="0,0,8,0">
+                                <TextBlock Text="&#x2716;" FontSize="13"
+                                           Foreground="#FFFFA502"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Blocked"
+                                       FontSize="11" Foreground="#FF8B949E"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TxtBlockedCount"
+                                   Text="0"
+                                   FontSize="26" FontWeight="Bold"
+                                   Foreground="#FFFFA502"/>
+                        <TextBlock Text="IPs neutralized"
+                                   FontSize="10" Foreground="#FF8B949E"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Card 4: Threat Timer -->
+                <Border Grid.Column="3" Background="{StaticResource BgCard}"
+                        BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                        CornerRadius="12" Padding="16,14" Margin="6,0,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <Border Background="#1AFF6AC1" CornerRadius="6"
+                                    Width="28" Height="28" Margin="0,0,8,0">
+                                <TextBlock Text="&#x23F1;" FontSize="13"
+                                           Foreground="#FFFF6AC1"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Timer"
+                                       FontSize="11" Foreground="#FF8B949E"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TxtCountdown"
+                                   Text="--"
+                                   FontSize="26" FontWeight="Bold"
+                                   Foreground="#FFFF6AC1"/>
+                        <TextBlock x:Name="TxtLastDetectedIp"
+                                   Text="No IP flagged"
+                                   FontSize="10" Foreground="#FF8B949E"
+                                   Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ════════════════════════════════════════════
+                 ROW 2 — MAIN CONTENT (Event Feed + Right Panel)
+                 ════════════════════════════════════════════ -->
+            <Grid Grid.Row="2" Margin="20,16,20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>       <!-- Event feed -->
+                    <ColumnDefinition Width="Auto"/>    <!-- Right panel (collapsible) -->
+                </Grid.ColumnDefinitions>
+
+                <!-- ── Event Feed ──────────────────────────────── -->
+                <Border Grid.Column="0"
+                        Background="{StaticResource BgCard}"
+                        BorderBrush="{StaticResource BorderSubtle}"
+                        BorderThickness="1"
+                        CornerRadius="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Table header -->
+                        <Border Grid.Row="0"
+                                Background="{StaticResource BgCardHeader}"
+                                Padding="20,12"
+                                CornerRadius="12,12,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                    <TextBlock Text="Attack Surface Overview"
+                                               FontSize="14" FontWeight="SemiBold"
+                                               Foreground="#FFE6EDF3"
+                                               VerticalAlignment="Center"/>
+                                    <Border Background="#1AB44AFF" CornerRadius="4"
+                                            Padding="6,2" Margin="12,0,0,0"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="Live Feed"
+                                                   FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="#FFB44AFF"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Block IP button -->
+                                <Button Grid.Column="1"
+                                        x:Name="BtnBlockIp"
+                                        Content="&#x26A1; Block Flagged IP"
+                                        Style="{StaticResource DangerButton}"
+                                        Click="BtnBlockIp_Click"
+                                        IsEnabled="False"
+                                        Padding="14,6"
+                                        FontSize="11"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Event Feed ListBox -->
+                        <ListBox Grid.Row="1"
+                                 x:Name="EventFeedList"
+                                 Background="Transparent"
+                                 Foreground="#FFE6EDF3"
+                                 BorderThickness="0"
+                                 FontFamily="Cascadia Code, Consolas, Courier New"
+                                 FontSize="12"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling"
+                                 Padding="4">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Foreground"      Value="#FFE6EDF3"/>
+                                    <Setter Property="Padding"         Value="16,8"/>
+                                    <Setter Property="BorderBrush"     Value="#FF2D333B"/>
+                                    <Setter Property="BorderThickness" Value="0,0,0,0.5"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Bd"
+                                                        Background="Transparent"
+                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                        Padding="{TemplateBinding Padding}"
+                                                        CornerRadius="4"
+                                                        Margin="4,1">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd"
+                                                                Property="Background"
+                                                                Value="#0FB44AFF"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Bd"
+                                                                Property="Background"
+                                                                Value="#1AB44AFF"/>
+                                                        <Setter TargetName="Bd"
+                                                                Property="BorderBrush"
+                                                                Value="#FFB44AFF"/>
+                                                        <Setter TargetName="Bd"
+                                                                Property="BorderThickness"
+                                                                Value="0,0,0,1"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                        </ListBox>
+                    </Grid>
+                </Border>
+
+                <!-- ── Right Panel: Network Map + Countermeasures ── -->
+                <Grid x:Name="NetworkMapPanel" Grid.Column="1"
+                      Width="320" Margin="12,0,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>      <!-- Network Map -->
+                        <RowDefinition Height="Auto"/>   <!-- Countermeasures -->
+                    </Grid.RowDefinitions>
+
+                    <!-- ── NETWORK MAP (embedded) ────────────── -->
+                    <Border Grid.Row="0"
+                            Background="{StaticResource BgCard}"
+                            BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>   <!-- Header -->
+                                <RowDefinition Height="*"/>      <!-- Canvas -->
+                                <RowDefinition Height="Auto"/>   <!-- Legend -->
+                            </Grid.RowDefinitions>
+
+                            <!-- Map header -->
+                            <Border Grid.Row="0"
+                                    Background="{StaticResource BgCardHeader}"
+                                    Padding="14,10"
+                                    CornerRadius="12,12,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                        <TextBlock Text="NETWORK MAP"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   Foreground="#FFB44AFF"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="  //  God's Eye View"
+                                                   FontSize="10"
+                                                   Foreground="#FF8B949E"
+                                                   VerticalAlignment="Center"
+                                                   Margin="6,1,0,0"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="1"
+                                               x:Name="TxtNodeCount"
+                                               Text="0 nodes"
+                                               FontSize="10"
+                                               Foreground="#FF8B949E"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Map canvas -->
+                            <Canvas Grid.Row="1"
+                                    x:Name="MapCanvas"
+                                    Background="#FF131A24"
+                                    ClipToBounds="True"
+                                    SizeChanged="MapCanvas_SizeChanged"/>
+
+                            <!-- Legend bar -->
+                            <Border Grid.Row="2"
+                                    Background="{StaticResource BgCardHeader}"
+                                    Padding="12,6"
+                                    CornerRadius="0,0,12,12">
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center">
+                                    <Ellipse Width="8" Height="8"
+                                             Fill="#FF4488FF"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,5,0"/>
+                                    <TextBlock Text="Localhost"
+                                               FontSize="9"
+                                               Foreground="#FF8B949E"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,14,0"/>
+
+                                    <Ellipse Width="8" Height="8"
+                                             Fill="#FF2ED573"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,5,0"/>
+                                    <TextBlock Text="Safe"
+                                               FontSize="9"
+                                               Foreground="#FF8B949E"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,14,0"/>
+
+                                    <Ellipse Width="8" Height="8"
+                                             Fill="#FFFF4757"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,5,0"/>
+                                    <TextBlock Text="Malicious"
+                                               FontSize="9"
+                                               Foreground="#FF8B949E"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- ── COUNTERMEASURES PANEL ─────────────── -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource BgCard}"
+                            BorderBrush="{StaticResource BorderSubtle}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="16,14"
+                            Margin="0,12,0,0">
+                        <StackPanel>
+                            <!-- Section header -->
+                            <TextBlock Text="COUNTERMEASURES"
+                                       FontSize="12" FontWeight="Bold"
+                                       Foreground="#FFFFA502"
+                                       Margin="0,0,0,8"/>
+                            <Border Height="1" Background="#FF3D444D" Margin="0,0,0,12"/>
+
+                            <!-- Subtitle -->
+                            <TextBlock Text="ACTIVE DEFENSE"
+                                       FontSize="10" FontWeight="SemiBold"
+                                       Foreground="#FF8B949E"
+                                       Margin="0,0,0,10"/>
+
+                            <!-- Auto-Eradicate toggle -->
+                            <CheckBox x:Name="ChkAutoEradicate"
+                                      Checked="ChkAutoEradicate_Changed"
+                                      Unchecked="ChkAutoEradicate_Changed"
+                                      Cursor="Hand">
+                                <CheckBox.Template>
+                                    <ControlTemplate TargetType="CheckBox">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border x:Name="ToggleTrack"
+                                                    Width="44" Height="24" CornerRadius="12"
+                                                    Background="#FF2D333B"
+                                                    BorderBrush="#FF3D444D"
+                                                    BorderThickness="1">
+                                                <Ellipse x:Name="ToggleThumb"
+                                                         Width="18" Height="18"
+                                                         Fill="#FF8B949E"
+                                                         HorizontalAlignment="Left"
+                                                         Margin="2,0,0,0"/>
+                                            </Border>
+                                            <TextBlock Text="Auto-Eradicate"
+                                                       Foreground="#FFE6EDF3"
+                                                       FontSize="13" FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"
+                                                       Margin="12,0,0,0"/>
+                                        </StackPanel>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="ToggleTrack" Property="Background"  Value="#33FF4757"/>
+                                                <Setter TargetName="ToggleTrack" Property="BorderBrush" Value="#FFFF4757"/>
+                                                <Setter TargetName="ToggleThumb" Property="Fill"         Value="#FFFF4757"/>
+                                                <Setter TargetName="ToggleThumb" Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter TargetName="ToggleThumb" Property="Margin"       Value="0,0,2,0"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ToggleTrack" Property="BorderBrush" Value="#FF8B949E"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </CheckBox.Template>
+                            </CheckBox>
+
+                            <!-- Description -->
+                            <TextBlock Text="When ON, CRITICAL threats are automatically blocked in Windows Firewall."
+                                       FontSize="11"
+                                       Foreground="#FF8B949E"
+                                       TextWrapping="Wrap"
+                                       Margin="0,10,0,0"
+                                       LineHeight="16"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- ════════════════════════════════════════════
+                 ROW 3 — CONTROL BAR
+                 ════════════════════════════════════════════ -->
+            <Border Grid.Row="3"
+                    Background="{StaticResource BgSidebar}"
+                    BorderBrush="{StaticResource BorderSubtle}"
+                    BorderThickness="0,1,0,0"
+                    Padding="20,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                            x:Name="BtnStartMonitoring"
+                            Style="{StaticResource AccentButton}"
+                            Click="BtnStartMonitoring_Click"
+                            Padding="16,9"
+                            Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#x25B6;" Margin="0,0,6,0"/>
+                            <TextBlock Text="Start Monitoring"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="1"
+                            x:Name="BtnStopMonitoring"
+                            Style="{StaticResource ModernButton}"
+                            Click="BtnStopMonitoring_Click"
+                            IsEnabled="False"
+                            Padding="16,9"
+                            Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#x25A0;" Margin="0,0,6,0"/>
+                            <TextBlock Text="Stop"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="2"
+                            x:Name="BtnSimulateAttack"
+                            Style="{StaticResource DangerButton}"
+                            Click="BtnSimulateAttack_Click"
+                            Padding="16,9"
+                            Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#x26A1;" Margin="0,0,6,0"/>
+                            <TextBlock Text="Simulate Attack"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="3"
+                            x:Name="BtnClearFeed"
+                            Style="{StaticResource ModernButton}"
+                            Click="BtnClearFeed_Click"
+                            Padding="16,9">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#x2715;" Margin="0,0,6,0"/>
+                            <TextBlock Text="Clear"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Grid>
+</Window>

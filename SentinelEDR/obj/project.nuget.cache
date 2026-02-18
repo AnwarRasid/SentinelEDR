@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "3qfwj6KyZ78=",
+  "success": true,
+  "projectFilePath": "c:\\Users\\anwar\\SentinelEDR\\SentinelEDR\\SentinelEDR.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\anwar\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.24\\microsoft.netcore.app.ref.8.0.24.nupkg.sha512",
+    "C:\\Users\\anwar\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.24\\microsoft.windowsdesktop.app.ref.8.0.24.nupkg.sha512",
+    "C:\\Users\\anwar\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.24\\microsoft.aspnetcore.app.ref.8.0.24.nupkg.sha512",
+    "C:\\Users\\anwar\\.nuget\\packages\\microsoft.netcore.app.host.win-arm64\\8.0.24\\microsoft.netcore.app.host.win-arm64.8.0.24.nupkg.sha512"
+  ],
+  "logs": []
+}

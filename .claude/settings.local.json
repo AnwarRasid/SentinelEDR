@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build:*)",
+      "Bash(\"/c/Program Files/dotnet/dotnet.exe\" build \"c:/Users/anwar/SentinelEDR/SentinelEDR/SentinelEDR.csproj\")"
+    ]
+  }
+}
